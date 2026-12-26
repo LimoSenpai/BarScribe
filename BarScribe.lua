@@ -1557,7 +1557,7 @@ local function createFrame()
     frame:SetFrameStrata("DIALOG")
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 22, -18)
-    setText(frame.title, "Keybind Overview")
+    setText(frame.title, "BarScribe")
     setTextColor(frame.title, COLORS.foreground)
 
     local closeButton = CreateFrame("Button", nil, frame)
@@ -2093,9 +2093,10 @@ local function toggleFrame()
     end
 end
 
-SLASH_KEYBINDOVERVIEW1 = "/keybinds"
-SLASH_KEYBINDOVERVIEW2 = "/kbo"
-SlashCmdList.KEYBINDOVERVIEW = toggleFrame
+SLASH_BARSCRIBE1 = "/barscribe"
+SLASH_BARSCRIBE2 = "/keybinds"
+SLASH_BARSCRIBE3 = "/kbo"
+SlashCmdList.BARSCRIBE = toggleFrame
 
 local events = CreateFrame("Frame")
 local updatesSuspended = false
