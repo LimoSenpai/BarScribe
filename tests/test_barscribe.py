@@ -147,7 +147,7 @@ if __name__ == "__main__":
     check("a macro showing a spell is saved with its text", macro.macroBody == "#showtooltip\n/cast Kick")
 
     minimap = g.BarScribeMinimapButton
-    check("the minimap button shows BarScribe's icon", minimap.shown and minimap.icon.texture == r"Interface\AddOns\BarScribe\icon.tga")
+    check("the minimap button shows BarScribe's icon", minimap.shown and minimap.icon.texture == r"Interface\AddOns\BarScribe\Media\minimap.tga")
     minimap.Click(minimap)
     window = g.BarScribeWindow
     check("the minimap button opens the window", window.shown)

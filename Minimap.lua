@@ -113,9 +113,9 @@ function ns.CreateMinimapButton()
     background:SetPoint("CENTER")
 
     button.icon = button:CreateTexture(nil, "ARTWORK")
-    button.icon:SetTexture("Interface\\AddOns\\BarScribe\\icon.tga")
-    -- Without the icon's own frame, whose rounded corners don't fit in the round border
-    button.icon:SetTexCoord(0.12, 0.88, 0.12, 0.88)
+    -- The addon's icon without its frame, which doesn't fit in the round border. It is
+    -- cropped in the file, because EllesmereUI sets its own SetTexCoord on this texture.
+    button.icon:SetTexture(ns.MEDIA .. "minimap.tga")
     button.icon:SetSize(18, 18)
     button.icon:SetPoint("CENTER")
 
