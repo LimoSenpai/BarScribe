@@ -122,14 +122,19 @@ local CLASS = {
     MONK = { 0, 1, 0.6 }, PALADIN = { 0.96, 0.55, 0.73 }, MAGE = { 0.25, 0.78, 0.92 }, ROGUE = { 1, 0.96, 0.41 }, SHAMAN = { 0, 0.44, 0.87 },
     DRUID = { 1, 0.49, 0.04 },
 }
-C_ClassColor = { GetClassColor = function(c) return CLASS[c] and { GetRGB = function() return unpack(CLASS[c]) end } end }
+-- As in the game, this fails when it gets more than the class name
+C_ClassColor = { GetClassColor = function(...)
+    assert(select("#", ...) == 1, "GetClassColor takes only the class name")
+    local color = CLASS[...]
+    return color and { GetRGB = function() return unpack(color) end }
+end }
 
 -- One character that is logged in, and its bars
 ME = "Player-Test"
 function UnitGUID() return ME end
 function UnitName() return "Tester" end
 function GetRealmName() return "Tarren Mill" end
-function UnitClass() return "Monk", "MONK" end
+function UnitClass() return "Monk", "MONK", 10 end
 function IsInInstance() return false end
 function IsResting() return true end
 function GetActionBarPage() return 1 end
