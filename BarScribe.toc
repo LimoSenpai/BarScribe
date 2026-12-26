@@ -8,5 +8,13 @@
 ## Category-enUS: LimoUI Suit
 # The variable keeps its old name so that existing settings still load
 ## SavedVariables: KeybindOverviewDB
+## OptionalDeps: EllesmereUI
 
-BarScribe.lua
+Data.lua
+Skin.lua
+Window.lua
+Keybinds.lua
+ActionBars.lua
+Options.lua
+Minimap.lua
+Core.lua
