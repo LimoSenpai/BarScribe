@@ -4,9 +4,9 @@ Changes since the last release go under Unreleased and become the release notes.
 
 ## Unreleased
 
-## 1.1.0
+## 0.9-beta
 
-The first release.
+The first release, as a beta.
 
 - **Keybinds**: see what is on each key for one character and compare a key on all of them, or see all characters at once in a grid.
 - **Action bars**: see the bars of every saved character with the key on each button, and copy a bar to the character you are playing. A paste can replace the bar or only fill its empty buttons, and can be undone.
