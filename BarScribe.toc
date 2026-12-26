@@ -2,8 +2,8 @@
 ## Title: BarScribe
 ## IconTexture: Interface\AddOns\BarScribe\icon.tga
 ## Notes: View keybindings and action bars saved from all of your characters.
-## Author: Local
-## Version: 1.1.0
+## Author: LimoSenpai
+## Version: 0.9-beta
 ## Category: LimoUI Suit
 ## Category-enUS: LimoUI Suit
 # The variable keeps its old name so that existing settings still load
