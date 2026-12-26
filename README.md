@@ -4,6 +4,12 @@ Shows the keybindings and action bars of all your characters in one window, and 
 
 ## Use
 
-- `/barscribe` opens the window. `/keybinds` and `/kbo` work too.
+- Click the minimap button or type `/barscribe` to open the window. `/keybinds` and `/kbo` work too.
+- Right-click the minimap button, click the cog in the window or type `/barscribe options` for the options.
 - Log in once on each character to save its keybindings and action bars.
-- On the action bars view, **COPY** a bar and **PASTE** it over one of your own. **Undo paste** brings the old buttons back.
+- On the Keybinds tab, switch between **Keyboard** and **Grid**.
+- On the Action bars tab, **Copy** a bar and **Paste** it over one of your own. **Undo paste** brings the old buttons back.
+
+## Test
+
+`pip install lupa`, then `python tests/test_barscribe.py`. It runs the addon in a small simulated WoW.

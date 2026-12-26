@@ -1,0 +1,109 @@
+-- The options, in a small window of their own.
+local _, ns = ...
+
+local UI = ns.UI
+local ROW_HEIGHT = 30
+local options -- Made when it is first opened
+local startedWithEllesmereUI
+
+StaticPopupDialogs["BARSCRIBE_RELOAD_LOOK"] = {
+    text = "The new look of BarScribe starts after a reload.",
+    button1 = "Reload now",
+    button2 = "Later",
+    OnAccept = function()
+        ReloadUI()
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+-- An on/off switch: gray, or in the accent color when it is on
+local function createSwitch(parent, isOn, setOn)
+    local switch = CreateFrame("Button", nil, parent)
+    switch:SetSize(32, 16)
+    local track = switch:CreateTexture(nil, "ARTWORK")
+    track:SetTexture(ns.MEDIA .. "switch-track.png")
+    track:SetAllPoints()
+    local knob = switch:CreateTexture(nil, "OVERLAY")
+    knob:SetTexture(ns.MEDIA .. "switch-knob.png")
+    knob:SetSize(12, 12)
+
+    local function paint()
+        knob:ClearAllPoints()
+        if isOn() then
+            knob:SetPoint("RIGHT", -2, 0)
+            track:SetVertexColor(ns.Accent())
+        else
+            knob:SetPoint("LEFT", 2, 0)
+            track:SetVertexColor(0.35, 0.35, 0.35)
+        end
+    end
+    switch:SetScript("OnClick", function()
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        setOn(not isOn())
+        paint()
+    end)
+    ns.WithAccent(paint)
+    return switch
+end
+
+-- One line: the name on the left, the switch on the right
+local function createOption(pane, index, label, explanation, isOn, setOn)
+    local row = CreateFrame("Frame", nil, pane)
+    row:SetPoint("TOPLEFT", 1, -8 - (index - 1) * ROW_HEIGHT)
+    row:SetPoint("TOPRIGHT", -1, -8 - (index - 1) * ROW_HEIGHT)
+    row:SetHeight(ROW_HEIGHT)
+    row:EnableMouse(true)
+    local name = UI.Text(row, "GameFontHighlight")
+    name:SetPoint("LEFT", 10, 0)
+    name:SetText(label)
+    UI.Tooltip(row, label, explanation)
+    local switch = createSwitch(row, isOn, setOn)
+    switch:SetPoint("RIGHT", -10, 0)
+    return switch
+end
+
+local function build()
+    startedWithEllesmereUI = ns.settings.matchEllesmereUI
+    options = UI.Window("BarScribeOptions", "BarScribe options", "DIALOG", 100)
+    options:Hide()
+    options:SetSize(340, 120)
+    options:SetPoint("CENTER")
+    local pane = UI.Pane(options)
+    pane:SetPoint("TOPLEFT", 8, -34)
+    pane:SetPoint("BOTTOMRIGHT", -8, 10)
+
+    options.minimap = createOption(pane, 1, "Show a minimap button",
+        "A button at the edge of the minimap that opens BarScribe. Drag it to move it.", function()
+            return ns.settings.minimap.shown
+        end, function(on)
+            ns.settings.minimap.shown = on
+            ns.UpdateMinimapButton()
+        end)
+
+    local isInstalled = EllesmereUI ~= nil
+    options.match = createOption(pane, 2, "Match EllesmereUI", isInstalled
+        and "Turn this off to give BarScribe the game's standard look. Needs a reload."
+        or "EllesmereUI is not installed, so BarScribe has the game's standard look.", function()
+            return ns.settings.matchEllesmereUI
+        end, function(on)
+            ns.settings.matchEllesmereUI = on
+            if isInstalled and on ~= startedWithEllesmereUI then
+                StaticPopup_Show("BARSCRIBE_RELOAD_LOOK")
+            else
+                StaticPopup_Hide("BARSCRIBE_RELOAD_LOOK")
+            end
+        end)
+end
+
+function ns.ToggleOptions()
+    if not options then
+        build()
+    end
+    options:SetShown(not options:IsShown())
+    if options:IsShown() then
+        options:Raise()
+    end
+end
