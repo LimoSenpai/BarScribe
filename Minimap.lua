@@ -114,7 +114,8 @@ function ns.CreateMinimapButton()
 
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetTexture("Interface\\AddOns\\BarScribe\\icon.tga")
-    button.icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+    -- Without the icon's own frame, whose rounded corners don't fit in the round border
+    button.icon:SetTexCoord(0.12, 0.88, 0.12, 0.88)
     button.icon:SetSize(18, 18)
     button.icon:SetPoint("CENTER")
 
