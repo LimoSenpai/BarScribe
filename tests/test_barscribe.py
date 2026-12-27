@@ -15,12 +15,12 @@ def check(label, ok, detail=""):
 SAVED = r'''
 local function bars(first) local t = {}; for i = 1, 12 do t[i] = { slot = i, type = "spell", id = first + i, name = "Ability " .. first + i, icon = first + i } end return t end
 KeybindOverviewDB = { version = 1, characters = {
-  A = { name = "Holylimonade", realm = "Aggra (Português)", class = "PALADIN", updatedAt = "x", actionBar = bars(100), bindings = {
+  A = { name = "Brightmantle", realm = "Marécage de Zangar", class = "PALADIN", updatedAt = "x", actionBar = bars(100), bindings = {
     { command = "ACTIONBUTTON1", action = "Old name", keys = { "BINDING_HEADER_ACTIONBAR", "Q" } },
     { command = "ACTIONBUTTON2", action = "Old name", keys = { "BINDING_HEADER_ACTIONBAR", "SHIFT-Q" } },
     { command = "HOUSING_ROTATEROOMLEFT", action = "Housing Rotateroom Left", keys = { "BINDING_HEADER_HOUSING", "Q" } },
     { command = "NOKEY", action = "None", keys = { "BINDING_HEADER_MISC" } } } },
-  B = { name = "Limonade", realm = "Tarren Mill", class = "MAGE", updatedAt = "x", bindings = {
+  B = { name = "Frostwick", realm = "Silvermoon", class = "MAGE", updatedAt = "x", bindings = {
     { command = "ACTIONBUTTON3", action = "Blink", icon = 42, keys = { "BINDING_HEADER_ACTIONBAR", "E" } } } },
 } }
 '''
@@ -168,7 +168,7 @@ if __name__ == "__main__":
     check("a key for an empty button says so", keys()["R"].name.text == "empty")
     side = lambda: {o.characterKey: o for o in visible(g) if o.characterKey and o.action}
     check("the ability comes before the housing key", side()["A"].action.text == "Ability 101")
-    check("the whole realm name is shown", "Aggra (Português)" in side()["A"].name.text)
+    check("the whole realm name is shown", "Marécage de Zangar" in side()["A"].name.text)
     side()["A"].Click(side()["A"])
     check("a click on a character shows its keyboard", keys()["Q"].icon.texture == 101 and not keys()["W"].entries)
     side()["Player-Test"].Click(side()["Player-Test"])
@@ -236,7 +236,7 @@ if __name__ == "__main__":
     check("your current character has no remove button", not rows()["Player-Test"].remove.shown)
 
     # Many characters scroll
-    lua.execute('for i = 1, 30 do KeybindOverviewDB.characters["C" .. i] = { name = "Limo" .. i, realm = "Aggra (Português)", class = "ROGUE", bindings = {}, actionBar = {} } end')
+    lua.execute('for i = 1, 30 do KeybindOverviewDB.characters["C" .. i] = { name = "Testalt" .. i, realm = "Marécage de Zangar", class = "ROGUE", bindings = {}, actionBar = {} } end')
     ns.Refresh()
     check("a long list scrolls", any(o.kind == "EventFrame" for o in visible(g)))
 

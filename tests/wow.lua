@@ -134,7 +134,7 @@ end }
 ME = "Player-Test"
 function UnitGUID() return ME end
 function UnitName() return "Tester" end
-function GetRealmName() return "Tarren Mill" end
+function GetRealmName() return "Silvermoon" end
 function UnitClass() return "Monk", "MONK", 10 end
 function IsInInstance() return false end
 function IsResting() return true end
