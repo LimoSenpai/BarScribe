@@ -264,9 +264,15 @@ if __name__ == "__main__":
     lua, g, ns = load(skin)
     g.SlashCmdList.BARSCRIBE("")
     check("EllesmereUI paints the window", g.painted.Shell == 1 and g.painted.Button > 10 and ns.Accent()[0] == 0.2)
+    tab = g.BarScribeWindow.tabs.keybinds
+    check("EllesmereUI keeps the line under the chosen tab", tab.line.shown and not tab.locked)
     g.looksChanged()
     check_layout(g, "new player with EllesmereUI")
     lua, g, ns = load(skin + "KeybindOverviewDB = { version = 2, characters = {}, settings = { matchEllesmereUI = false } }")
     g.SlashCmdList.BARSCRIBE("")
+    tab, other = g.BarScribeWindow.tabs.keybinds, g.BarScribeWindow.tabs.actionbars
+    check("the standard look keeps the chosen tab lit, with white text",
+          tab.locked and tab.normalFont == "GameFontHighlight" and not tab.line.shown)
+    check("the other tab is not lit", not other.locked and other.normalFont == "GameFontNormal")
     check("the EllesmereUI look can be turned off", g.painted.Shell is None and ns.Accent()[1] == 1)
     raise SystemExit(1 if failed else 0)

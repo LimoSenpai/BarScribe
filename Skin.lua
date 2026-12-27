@@ -31,6 +31,12 @@ function ns.Accent()
     return C_ClassColor.GetClassColor(class):GetRGB()
 end
 
+-- Whether the window has EllesmereUI's look. It does not have it at first: EUI
+-- hands it over later, and then everything given to WithAccent runs again.
+function ns.IsSkinned()
+    return S ~= nil
+end
+
 function ns.WithAccent(painter)
     table.insert(painters, painter)
     painter(ns.Accent())

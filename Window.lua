@@ -57,24 +57,47 @@ function UI.CharacterName(character)
         .. colorCode(unpack(COLORS.gray)) .. "– " .. (character.realm or "Unknown realm") .. "|r"
 end
 
--- button.line is the accent line under the one that is chosen
-function UI.Button(parent, label, width, onClick)
-    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    button:SetSize(width, 22)
-    button:SetText(label)
-    button:SetScript("OnClick", onClick)
-    ns.Style("buttons", button)
-
+-- Shows which button is the chosen one. In the game's standard look it stays lit
+-- like under the mouse and its text is white, with the EllesmereUI look it gets an
+-- accent line under it.
+local function addChoice(button)
     local holder = CreateFrame("Frame", nil, button)
     holder:SetAllPoints()
     button.line = holder:CreateTexture(nil, "OVERLAY")
     button.line:SetPoint("BOTTOMLEFT", 1, 0)
     button.line:SetPoint("BOTTOMRIGHT", -1, 0)
     button.line:SetHeight(2)
-    button.line:Hide()
+
+    local function paint()
+        local isSkinned = ns.IsSkinned()
+        local isLit = button.chosen and not isSkinned
+        button.line:SetShown(button.chosen and isSkinned)
+        button:SetNormalFontObject(isLit and "GameFontHighlight" or "GameFontNormal")
+        if isLit then
+            button:LockHighlight()
+        else
+            button:UnlockHighlight()
+        end
+    end
+    function button:SetChosen(chosen)
+        self.chosen = chosen
+        paint()
+    end
+    button.chosen = false
+    -- Runs again when EllesmereUI hands us its look
     ns.WithAccent(function(r, g, b)
         button.line:SetColorTexture(r, g, b)
+        paint()
     end)
+end
+
+function UI.Button(parent, label, width, onClick)
+    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    button:SetSize(width, 22)
+    button:SetText(label)
+    button:SetScript("OnClick", onClick)
+    ns.Style("buttons", button)
+    addChoice(button)
     return button
 end
 
@@ -310,7 +333,7 @@ function ns.Refresh()
     for key, page in pairs(window.pages) do
         local isOpen = key == ns.settings.tab
         page:SetShown(isOpen)
-        window.tabs[key].line:SetShown(isOpen)
+        window.tabs[key]:SetChosen(isOpen)
     end
     local hint = ns.tabs[ns.settings.tab].Refresh(order, characters)
     window.footer:SetText(message or hint)

@@ -5,6 +5,7 @@ Changes since the last release go under Unreleased and become the release notes.
 ## Unreleased
 
 - BarScribe now has the MIT License.
+- In the game's standard look, the chosen tab or button stays lit with white text instead of having a line in the color of your class.
 
 ## 0.9-beta
 
