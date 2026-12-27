@@ -118,6 +118,7 @@ local SHORT_NAMES = {
     CAMERAZOOMIN = "Zoom", CAMERAZOOMOUT = "Zoom", MINIMAPZOOMIN = "Zoom", MINIMAPZOOMOUT = "Zoom",
     NAMEPLATES = "Plates", SCREENSHOT = "Photo", TOGGLEUI = "Hide UI", TOGGLESHEATH = "Sheath",
     SITORSTAND = "Sit", EXTRAACTIONBUTTON1 = "Extra", TOGGLEPINGLISTENER = "Ping",
+    TOGGLEHOUSINGDASHBOARD = "Housing",
 }
 
 local view -- The frames of this tab, once made
@@ -153,6 +154,21 @@ local function shortName(entry)
         return "empty"
     end
     return SHORT_NAMES[entry.command] or entry.name:match("^%S+") or ""
+end
+
+-- Shrinks a name to fit its key. A very long one is also cut off, so that it
+-- never runs over the next key.
+local MIN_NAME_SCALE = 0.65
+
+local function fitName(text, name, width)
+    text:SetText(name)
+    text:SetTextScale(1)
+    while #name > 1 and text:GetUnboundedStringWidth() * MIN_NAME_SCALE > width do
+        -- A whole character, which can be more than one byte
+        name = name:gsub("[%z\1-\127\194-\244][\128-\191]*$", "")
+        text:SetText(name .. "..")
+    end
+    UI.Fit(text, width)
 end
 
 local function showEntries(owner, title, entries)
@@ -336,9 +352,8 @@ local function refreshKeyboard(character)
         button.corner:SetText(isQwertz and key.qwertz or key.label)
         UI.Color(button.corner, entry and COLORS.white or COLORS.dim)
         UI.Fit(button.corner, button:GetWidth() - 6)
-        button.name:SetText(entry and not entry.icon and shortName(entry) or "")
         UI.Color(button.name, COLORS.gray)
-        UI.Fit(button.name, button:GetWidth() - 4)
+        fitName(button.name, entry and not entry.icon and shortName(entry) or "", button:GetWidth() - 4)
         button:SetShown(isQwertz or not key.qwertzOnly)
         paintKey(button)
     end
@@ -552,9 +567,9 @@ local function refreshGrid(order, characters)
                     cell:SetPoint("LEFT", left + (column - 1) * GRID_COLUMN, 0)
                     cell.icon:SetTexture(entry and entry.icon)
                     cell.icon:SetShown(entry ~= nil and entry.icon ~= nil)
-                    cell.name:SetText(entry and not entry.icon and not entry.isEmpty and shortName(entry) or "")
                     UI.Color(cell.name, COLORS.gray)
-                    UI.Fit(cell.name, GRID_COLUMN - 4)
+                    fitName(cell.name, entry and not entry.icon and not entry.isEmpty and shortName(entry) or "",
+                        GRID_COLUMN - 4)
                     cell.column:SetShown(key == selectedKey)
                 end
             end
