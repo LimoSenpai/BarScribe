@@ -13,3 +13,7 @@ Shows the keybindings and action bars of all your characters in one window, and 
 ## Test
 
 `pip install lupa`, then `python tests/test_barscribe.py`. It runs the addon in a small simulated WoW.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
