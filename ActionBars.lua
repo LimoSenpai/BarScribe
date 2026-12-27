@@ -345,10 +345,10 @@ local function refresh(order, characters)
         movingSlot = nil
     end
     for value, button in pairs(view.categories) do
-        button.mark:SetShown(value == ns.settings.barCategory)
+        button:SetChosen(value == ns.settings.barCategory)
     end
     for value, button in pairs(view.pasteModes) do
-        button.mark:SetShown(value == ns.settings.pasteMode)
+        button:SetChosen(value == ns.settings.pasteMode)
     end
     view.undo:SetEnabled(ns.CanUndoPaste() and canEdit())
     refreshList(order, characters)

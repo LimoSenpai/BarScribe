@@ -31,8 +31,9 @@ function methods:IsMouseOver() return self.mouse or false end
 function methods:Raise() end
 function methods:StartMoving() end
 function methods:StopMovingOrSizing() end
-function methods:LockHighlight() end
-function methods:UnlockHighlight() end
+function methods:LockHighlight() self.locked = true end
+function methods:UnlockHighlight() self.locked = false end
+function methods:SetNormalFontObject(f) self.normalFont = f end
 function methods:SetText(t) self.text = t; if self.fontString then self.fontString.text = t end end
 function methods:GetText() return self.text end
 function methods:SetTextScale(s) self.scale = s end

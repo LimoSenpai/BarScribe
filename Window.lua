@@ -7,11 +7,6 @@ local PAGE_TOP, FOOTER = 64, 32
 local LIST_TOP = 28 -- Below the header of a box
 local TABS = { "keybinds", "actionbars" }
 
-local EDGES = {
-    { "TOPLEFT", "TOPRIGHT", "SetHeight" }, { "BOTTOMLEFT", "BOTTOMRIGHT", "SetHeight" },
-    { "TOPLEFT", "BOTTOMLEFT", "SetWidth" }, { "TOPRIGHT", "BOTTOMRIGHT", "SetWidth" },
-}
-
 local UI = {}
 ns.UI = UI
 UI.PAGE_WIDTH = WIDTH - 2 * SIDE
@@ -62,51 +57,47 @@ function UI.CharacterName(character)
         .. colorCode(unpack(COLORS.gray)) .. "– " .. (character.realm or "Unknown realm") .. "|r"
 end
 
-local GOLD = { 1, 0.82, 0 } -- The gold of the game's own titles
-local GOLD_WIDTH = 2
+-- Shows which button is the chosen one. In the game's standard look it stays lit
+-- like under the mouse and its text is white, with the EllesmereUI look it gets an
+-- accent line under it.
+local function addChoice(button)
+    local holder = CreateFrame("Frame", nil, button)
+    holder:SetAllPoints()
+    button.line = holder:CreateTexture(nil, "OVERLAY")
+    button.line:SetPoint("BOTTOMLEFT", 1, 0)
+    button.line:SetPoint("BOTTOMRIGHT", -1, 0)
+    button.line:SetHeight(2)
 
--- What shows that a button is the chosen one: a gold frame in the game's standard
--- look, an accent line under the button with the EllesmereUI look.
-local function createMark(button)
-    local mark = CreateFrame("Frame", nil, button)
-    mark:SetAllPoints()
-    mark:Hide()
-
-    mark.line = mark:CreateTexture(nil, "OVERLAY")
-    mark.line:SetPoint("BOTTOMLEFT", 1, 0)
-    mark.line:SetPoint("BOTTOMRIGHT", -1, 0)
-    mark.line:SetHeight(2)
-
-    mark.frame = {}
-    for index, edge in ipairs(EDGES) do
-        local texture = mark:CreateTexture(nil, "OVERLAY")
-        texture:SetPoint(edge[1])
-        texture:SetPoint(edge[2])
-        texture[edge[3]](texture, GOLD_WIDTH)
-        texture:SetColorTexture(unpack(GOLD))
-        mark.frame[index] = texture
+    local function paint()
+        local isSkinned = ns.IsSkinned()
+        local isLit = button.chosen and not isSkinned
+        button.line:SetShown(button.chosen and isSkinned)
+        button:SetNormalFontObject(isLit and "GameFontHighlight" or "GameFontNormal")
+        if isLit then
+            button:LockHighlight()
+        else
+            button:UnlockHighlight()
+        end
     end
-
+    function button:SetChosen(chosen)
+        self.chosen = chosen
+        paint()
+    end
+    button.chosen = false
     -- Runs again when EllesmereUI hands us its look
     ns.WithAccent(function(r, g, b)
-        local isSkinned = ns.IsSkinned()
-        mark.line:SetColorTexture(r, g, b)
-        mark.line:SetShown(isSkinned)
-        for _, texture in ipairs(mark.frame) do
-            texture:SetShown(not isSkinned)
-        end
+        button.line:SetColorTexture(r, g, b)
+        paint()
     end)
-    return mark
 end
 
--- button.mark is shown on the one that is chosen
 function UI.Button(parent, label, width, onClick)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     button:SetSize(width, 22)
     button:SetText(label)
     button:SetScript("OnClick", onClick)
     ns.Style("buttons", button)
-    button.mark = createMark(button)
+    addChoice(button)
     return button
 end
 
@@ -200,6 +191,11 @@ function UI.Row(parent, height, index)
     line:SetHeight(1)
     return row
 end
+
+local EDGES = {
+    { "TOPLEFT", "TOPRIGHT", "SetHeight" }, { "BOTTOMLEFT", "BOTTOMRIGHT", "SetHeight" },
+    { "TOPLEFT", "BOTTOMLEFT", "SetWidth" }, { "TOPRIGHT", "BOTTOMRIGHT", "SetWidth" },
+}
 
 -- A key of the keyboard or a button of an action bar. Its text and its edge are
 -- on a frame above the icon.
@@ -337,7 +333,7 @@ function ns.Refresh()
     for key, page in pairs(window.pages) do
         local isOpen = key == ns.settings.tab
         page:SetShown(isOpen)
-        window.tabs[key].mark:SetShown(isOpen)
+        window.tabs[key]:SetChosen(isOpen)
     end
     local hint = ns.tabs[ns.settings.tab].Refresh(order, characters)
     window.footer:SetText(message or hint)

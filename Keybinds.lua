@@ -619,10 +619,10 @@ end
 local function refresh(order, characters)
     local mode = ns.settings.keybindsView
     for value, button in pairs(view.layers) do
-        button.mark:SetShown(value == layer)
+        button:SetChosen(value == layer)
     end
     for value, button in pairs(view.modes) do
-        button.mark:SetShown(value == mode)
+        button:SetChosen(value == mode)
     end
     local showKeyboard = mode == "keyboard" or choosingKeys
     view.layout:SetText(ns.settings.keyboardLayout)
