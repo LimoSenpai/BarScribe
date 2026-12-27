@@ -4,6 +4,8 @@ Changes since the last release go under Unreleased and become the release notes.
 
 ## Unreleased
 
+## 0.9.1-beta
+
 - Long names on the keys of the Keyboard and Grid views, such as the housing dashboard, no longer run over the keys next to them.
 - Switches have a dark knob on very light class colors, such as Priest, so it stays visible.
 - BarScribe now has the MIT License.
