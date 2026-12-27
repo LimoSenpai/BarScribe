@@ -4,6 +4,8 @@ Changes since the last release go under Unreleased and become the release notes.
 
 ## Unreleased
 
+- BarScribe now has the MIT License.
+
 ## 0.9-beta
 
 The first release, as a beta.
