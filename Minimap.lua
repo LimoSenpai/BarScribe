@@ -57,12 +57,21 @@ local function onDragStart(self)
     self:SetScript("OnUpdate", followCursor)
 end
 
-local function onClick(_, mouseButton)
+-- Shared with the data broker entry in Broker.lua.
+function ns.LauncherClick(_, mouseButton)
     GameTooltip:Hide()
     if mouseButton == "RightButton" then
         ns.ToggleOptions()
     else
         ns.Toggle()
+    end
+end
+
+function ns.AddLauncherTooltip(tooltip)
+    tooltip:AddLine("Click: open or close the window")
+    tooltip:AddLine("Right-click: open or close the options")
+    if not ns.UpdatesAllowed() then
+        tooltip:AddLine("The window stays closed in combat and in instances.", 1, 0.76, 0.28)
     end
 end
 
@@ -72,11 +81,7 @@ local function onEnter(self)
     end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("BarScribe", 1, 1, 1)
-    GameTooltip:AddLine("Click: open or close the window")
-    GameTooltip:AddLine("Right-click: open or close the options")
-    if not ns.UpdatesAllowed() then
-        GameTooltip:AddLine("The window stays closed in combat and in instances.", 1, 0.76, 0.28)
-    end
+    ns.AddLauncherTooltip(GameTooltip)
     if not isPlacedByEllesmereUI() then
         GameTooltip:AddLine("Drag: move this button")
     end
@@ -124,7 +129,7 @@ function ns.CreateMinimapButton()
     border:SetSize(50, 50)
     border:SetPoint("TOPLEFT")
 
-    button:SetScript("OnClick", onClick)
+    button:SetScript("OnClick", ns.LauncherClick)
     button:SetScript("OnEnter", onEnter)
     button:SetScript("OnLeave", GameTooltip_Hide)
     button:SetScript("OnDragStart", onDragStart)

@@ -86,6 +86,7 @@ events:SetScript("OnEvent", function(self, event, name)
             ns.LoadSettings()
             ns.StartSkin()
             ns.CreateMinimapButton()
+            ns.CreateBroker()
             updateSuspensionState()
         end
         return

@@ -5,6 +5,7 @@ Shows the keybindings and action bars of all your characters in one window, and 
 ## Use
 
 - Click the minimap button or type `/barscribe` to open the window. `/keybinds` and `/kbo` work too.
+- With EllesmereUI DataBars or another data broker display, you can also add BarScribe to a bar from its list of plugins.
 - Right-click the minimap button, click the cog in the window or type `/barscribe options` for the options.
 - Log in once on each character to save its keybindings and action bars.
 - On the Keybinds tab, switch between **Keyboard** and **Grid**.

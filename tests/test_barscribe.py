@@ -50,7 +50,7 @@ def load(before=""):
     ns = lua.table()
     toc = (ROOT / "BarScribe.toc").read_text(encoding="utf8").splitlines()
     for name in [l for l in toc if l.endswith(".lua")]:
-        chunk = lua.eval("function(s, n) return assert(loadstring(s, n)) end")((ROOT / name).read_text(encoding="utf8"), "@" + name)
+        chunk = lua.eval("function(s, n) return assert(loadstring(s, n)) end")((ROOT / name.replace("\\", "/")).read_text(encoding="utf8"), "@" + name)
         chunk("BarScribe", ns)
     lua.globals().fire("ADDON_LOADED", "BarScribe")
     lua.globals().fire("PLAYER_LOGIN")
@@ -152,6 +152,13 @@ if __name__ == "__main__":
     window = g.BarScribeWindow
     check("the minimap button opens the window", window.shown)
     minimap.Click(minimap)
+    broker = lua.eval('LibStub("LibDataBroker-1.1"):GetDataObjectByName("BarScribe")')
+    check("the data broker is a launcher with BarScribe's icon",
+          broker.type == "launcher" and broker.icon == r"Interface\AddOns\BarScribe\icon.tga")
+    broker.OnClick(None, "LeftButton")
+    check("a click on the data broker opens the window", window.shown)
+    broker.OnClick(None, "LeftButton")
+    check("and another click closes it", not window.shown)
     check("a second click closes it", not window.shown)
     check("Escape closes it", "BarScribeWindow" in list(g.UISpecialFrames.values()))
     g.SlashCmdList.BARSCRIBE("")

@@ -4,6 +4,7 @@ Changes since the last release go under Unreleased and become the release notes.
 
 ## Unreleased
 
+- BarScribe is now a data broker, so it can be added to EllesmereUI DataBars (in its Plugin list) and other broker displays. A click opens the window, a right click the options.
 ## 0.9.1
 
 - Long names on the keys of the Keyboard and Grid views, such as the housing dashboard, no longer run over the keys next to them.
