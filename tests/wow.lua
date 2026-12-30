@@ -119,6 +119,8 @@ end
 combat = false
 function InCombatLockdown() return combat end
 date = os.date
+strmatch = string.match
+function securecallfunction(f, ...) return f(...) end
 local CLASS = {
     MONK = { 0, 1, 0.6 }, PALADIN = { 0.96, 0.55, 0.73 }, MAGE = { 0.25, 0.78, 0.92 }, ROGUE = { 1, 0.96, 0.41 }, SHAMAN = { 0, 0.44, 0.87 },
     DRUID = { 1, 0.49, 0.04 },

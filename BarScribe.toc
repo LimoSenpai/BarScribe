@@ -10,6 +10,9 @@
 ## SavedVariables: KeybindOverviewDB
 ## OptionalDeps: EllesmereUI
 
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1.lua
 Data.lua
 Skin.lua
 Window.lua
@@ -17,4 +20,5 @@ Keybinds.lua
 ActionBars.lua
 Options.lua
 Minimap.lua
+Broker.lua
 Core.lua
