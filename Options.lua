@@ -1,4 +1,5 @@
--- The options, in a small window of their own.
+-- The options. With LimoUI they are a page in its window, without it a small
+-- window of their own.
 local _, ns = ...
 
 local UI = ns.UI
@@ -73,6 +74,49 @@ local function createOption(pane, index, label, explanation, isOn, setOn)
     return switch
 end
 
+local MINIMAP = {
+    name = "Show a minimap button",
+    tooltip = "A button at the edge of the minimap that opens BarScribe. Drag it to move it.",
+    get = function()
+        return ns.settings.minimap.shown
+    end,
+    set = function(on)
+        ns.settings.minimap.shown = on
+        ns.UpdateMinimapButton()
+    end,
+}
+
+local isInstalled = EllesmereUI ~= nil
+local MATCH = {
+    name = "Match EllesmereUI",
+    tooltip = isInstalled and "Turn this off to give BarScribe the game's standard look. Needs a reload."
+        or "EllesmereUI is not installed, so BarScribe has the game's standard look.",
+    reload = isInstalled, -- LimoUI then offers the reload
+    get = function()
+        return ns.settings.matchEllesmereUI
+    end,
+    set = function(on)
+        ns.settings.matchEllesmereUI = on
+    end,
+}
+
+-- LimoUI reads this when it opens the page. It needs nothing from LimoUI itself.
+LimoUIPages = LimoUIPages or {}
+LimoUIPages.BarScribe = {
+    open = function()
+        ns.Toggle()
+    end,
+    groups = {
+        { title = "Options", options = {
+            { type = "switch", name = MINIMAP.name, tooltip = MINIMAP.tooltip, get = MINIMAP.get, set = MINIMAP.set },
+            {
+                type = "switch", name = MATCH.name, tooltip = MATCH.tooltip, reload = MATCH.reload,
+                get = MATCH.get, set = MATCH.set,
+            },
+        } },
+    },
+}
+
 local function build()
     startedWithEllesmereUI = ns.settings.matchEllesmereUI
     options = UI.Window("BarScribeOptions", "BarScribe options", "DIALOG", 100)
@@ -83,30 +127,22 @@ local function build()
     pane:SetPoint("TOPLEFT", 8, -34)
     pane:SetPoint("BOTTOMRIGHT", -8, 10)
 
-    options.minimap = createOption(pane, 1, "Show a minimap button",
-        "A button at the edge of the minimap that opens BarScribe. Drag it to move it.", function()
-            return ns.settings.minimap.shown
-        end, function(on)
-            ns.settings.minimap.shown = on
-            ns.UpdateMinimapButton()
-        end)
-
-    local isInstalled = EllesmereUI ~= nil
-    options.match = createOption(pane, 2, "Match EllesmereUI", isInstalled
-        and "Turn this off to give BarScribe the game's standard look. Needs a reload."
-        or "EllesmereUI is not installed, so BarScribe has the game's standard look.", function()
-            return ns.settings.matchEllesmereUI
-        end, function(on)
-            ns.settings.matchEllesmereUI = on
-            if isInstalled and on ~= startedWithEllesmereUI then
-                StaticPopup_Show("BARSCRIBE_RELOAD_LOOK")
-            else
-                StaticPopup_Hide("BARSCRIBE_RELOAD_LOOK")
-            end
-        end)
+    options.minimap = createOption(pane, 1, MINIMAP.name, MINIMAP.tooltip, MINIMAP.get, MINIMAP.set)
+    options.match = createOption(pane, 2, MATCH.name, MATCH.tooltip, MATCH.get, function(on)
+        MATCH.set(on)
+        if isInstalled and on ~= startedWithEllesmereUI then
+            StaticPopup_Show("BARSCRIBE_RELOAD_LOOK")
+        else
+            StaticPopup_Hide("BARSCRIBE_RELOAD_LOOK")
+        end
+    end)
 end
 
 function ns.ToggleOptions()
+    if LimoUI_TogglePage then
+        LimoUI_TogglePage("BarScribe")
+        return
+    end
     if not options then
         build()
     end

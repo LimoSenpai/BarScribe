@@ -275,4 +275,18 @@ if __name__ == "__main__":
           tab.locked and tab.normalFont == "GameFontHighlight" and not tab.line.shown)
     check("the other tab is not lit", not other.locked and other.normalFont == "GameFontNormal")
     check("the EllesmereUI look can be turned off", g.painted.Shell is None and ns.Accent()[1] == 1)
+
+    # With LimoUI, the settings are a page in its window
+    lua, g, ns = load("opened = {}; function LimoUI_TogglePage(folder) opened[#opened + 1] = folder end")
+    g.SlashCmdList.BARSCRIBE("options")
+    check("with LimoUI the settings open there", g.opened[1] == "BarScribe" and g.BarScribeOptions is None)
+    page = g.LimoUIPages.BarScribe
+    minimap, match = page.groups[1].options[1], page.groups[1].options[2]
+    minimap.set(False)
+    check("the page turns the minimap button off",
+          not minimap.get() and not g.BarScribeMinimapButton.shown)
+    match.set(False)
+    check("the page stores the look setting", not match.get() and not match.reload)
+    page.open()
+    check("the page opens the window", g.BarScribeWindow.shown)
     raise SystemExit(1 if failed else 0)
