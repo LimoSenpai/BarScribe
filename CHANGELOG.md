@@ -4,6 +4,8 @@ Changes since the last release go under Unreleased and become the release notes.
 
 ## Unreleased
 
+- With LimoUI installed, BarScribe's settings are a page in the LimoUI window, and the cog, the minimap button's right click and `/barscribe options` open it. Without LimoUI nothing changes.
+
 ## 0.9.1
 
 - Long names on the keys of the Keyboard and Grid views, such as the housing dashboard, no longer run over the keys next to them.
