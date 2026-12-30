@@ -289,10 +289,10 @@ if __name__ == "__main__":
     news = g.LimoUI_ReleaseNotes
     check("an existing player sees the release notes", news is not None and news.IsShown(news))
     news.Hide(news)
-    check("closing them counts as seen", g.KeybindOverviewDB.settings.seenVersion == "v0.9.2")
+    check("closing them counts as seen", g.KeybindOverviewDB.settings.seenVersion == "v0.10.0")
     lua, g, ns = load()
     g.runTimers()
-    check("a new player gets no notes", g.LimoUI_ReleaseNotes is None and g.KeybindOverviewDB.settings.seenVersion == "v0.9.2")
+    check("a new player gets no notes", g.LimoUI_ReleaseNotes is None and g.KeybindOverviewDB.settings.seenVersion == "v0.10.0")
     g.SlashCmdList.BARSCRIBE("options")
     b = buttons(g, "Release Notes")[0]; b.Click(b)
     check("the options open the notes", g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes))
