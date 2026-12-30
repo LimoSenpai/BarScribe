@@ -282,6 +282,25 @@ if __name__ == "__main__":
           tab.locked and tab.normalFont == "GameFontHighlight" and not tab.line.shown)
     check("the other tab is not lit", not other.locked and other.normalFont == "GameFontNormal")
     check("the EllesmereUI look can be turned off", g.painted.Shell is None and ns.Accent()[1] == 1)
+    # The "What's new" window
+    old = "KeybindOverviewDB = { version = 2, characters = {}, settings = {} }"
+    lua, g, ns = load(old)
+    g.runTimers()
+    news = g.LimoUI_ReleaseNotes
+    check("an existing player sees the release notes", news is not None and news.IsShown(news))
+    news.Hide(news)
+    check("closing them counts as seen", g.KeybindOverviewDB.settings.seenVersion == "v0.9.2")
+    lua, g, ns = load()
+    g.runTimers()
+    check("a new player gets no notes", g.LimoUI_ReleaseNotes is None and g.KeybindOverviewDB.settings.seenVersion == "v0.9.2")
+    g.SlashCmdList.BARSCRIBE("options")
+    b = buttons(g, "Release Notes")[0]; b.Click(b)
+    check("the options open the notes", g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes))
+    b.Click(b)
+    check("and close them", not g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes))
+    lua, g, ns = load(skin + old)
+    g.runTimers()
+    check("EllesmereUI paints the notes", g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes) and g.painted.Shell == 1)
 
     # With LimoUI, the settings are a page in its window
     lua, g, ns = load("opened = {}; function LimoUI_TogglePage(folder) opened[#opened + 1] = folder end")
@@ -296,4 +315,8 @@ if __name__ == "__main__":
     check("the page stores the look setting", not match.get() and not match.reload)
     page.open()
     check("the page opens the window", g.BarScribeWindow.shown)
+    news_button = page.groups[1].options[3]
+    news_button.onClick()
+    check("the page opens the release notes",
+          news_button.type == "button" and g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes))
     raise SystemExit(1 if failed else 0)
