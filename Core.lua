@@ -83,7 +83,11 @@ events:SetScript("OnEvent", function(self, event, name)
     if event == "ADDON_LOADED" then
         if name == ADDON then
             self:UnregisterEvent("ADDON_LOADED")
+            local isNewUser = not KeybindOverviewDB
             ns.LoadSettings()
+            if isNewUser then
+                ns.SkipNews()
+            end
             ns.StartSkin()
             ns.CreateMinimapButton()
             updateSuspensionState()
@@ -109,6 +113,7 @@ events:SetScript("OnEvent", function(self, event, name)
     end
     if event == "PLAYER_LOGIN" then
         ns.CaptureBindings(true)
+        ns.AnnounceNews()
     elseif event == "UPDATE_BINDINGS" then
         ns.CaptureBindings(false)
     end

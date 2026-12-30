@@ -22,11 +22,14 @@ function methods:HookScript(n, f)
 end
 function methods:Fire(n, ...) if self.scripts[n] then return self.scripts[n](self, ...) end end
 function methods:Click(b) if self.enabled then self:Fire("OnClick", b or "LeftButton") end end
-function methods:IsVisible() local f = self; while f do if not f.shown then return false end f = f.parent end return true end
-function methods:Show() local was = self.shown; self.shown = true; if not was and self:IsVisible() then self:Fire("OnShow") end end
-function methods:Hide() local was = self.shown; self.shown = false; if was then self:Fire("OnHide") end end
+-- The "What's new" window keeps a list in its own field "shown", so for it the
+-- visibility is under another name.
+local function key(o) return rawget(o, "visKey") or "shown" end
+function methods:IsVisible() local f = self; while f do if not f[key(f)] then return false end f = f.parent end return true end
+function methods:Show() local k = key(self); local was = self[k]; self[k] = true; if not was and self:IsVisible() then self:Fire("OnShow") end end
+function methods:Hide() local k = key(self); local was = self[k]; self[k] = false; if was then self:Fire("OnHide") end end
 function methods:SetShown(s) assert(type(s) == "boolean", "SetShown needs true or false"); if s then self:Show() else self:Hide() end end
-function methods:IsShown() return self.shown end
+function methods:IsShown() return self[key(self)] end
 function methods:IsMouseOver() return self.mouse or false end
 function methods:Raise() end
 function methods:StartMoving() end
@@ -81,6 +84,11 @@ function methods:UnregisterEvent(e) if self.events then self.events[e] = nil end
 function methods:SetTitle(t) self.TitleContainer.TitleText.text = t end
 function methods:AddLine(t) assert(t); self.lines[#self.lines + 1] = t end
 function methods:SetOwner(o) self.lines = {}; self.owner = o end
+function methods:GetStringHeight() return 14 end
+function Mixin(o, m) for k, v in pairs(m) do rawset(o, k, v) end return o end
+NineSliceUtil = { ApplyLayoutByName = function() end }
+PixelUtil = { SetWidth = function(o, w) o.w = w end, SetHeight = function(o, h) o.h = h end }
+HIGHLIGHT_FONT_COLOR = { GetRGB = function() return 1, 1, 1 end }
 function CreateFrame(kind, name, parent, template)
     local f = newObject(kind, parent)
     f.template = template
@@ -93,6 +101,11 @@ function CreateFrame(kind, name, parent, template)
         f.CloseButton = newObject("Button", f)
         f.TitleContainer = newObject("Frame", f); f.TitleContainer:SetPoint("TOPLEFT"); f.TitleContainer:SetPoint("TOPRIGHT"); f.TitleContainer:SetHeight(25)
         f.TitleContainer.TitleText = newObject("FontString", f.TitleContainer); f.TitleContainer.TitleText:SetPoint("CENTER")
+    elseif template == "DefaultPanelFlatTemplate" then
+        f.visKey, f.visible = "visible", true
+        f.TitleContainer = newObject("Frame", f)
+        f.TitleContainer.TitleText = newObject("FontString", f.TitleContainer)
+        f.NineSlice, f.Bg = newObject("Frame", f), newObject("Texture", f)
     elseif template == "ScrollFrameTemplate" then
         f.ScrollBar = newObject("EventFrame", f)
     end

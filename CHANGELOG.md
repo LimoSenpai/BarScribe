@@ -4,6 +4,7 @@ Changes since the last release go under Unreleased and become the release notes.
 
 ## Unreleased
 
+- After an update, a "What's new" window shows what changed, in one window together with other LimoUI addons. The options have a Release Notes button for it.
 ## 0.9.1
 
 - Long names on the keys of the Keyboard and Grid views, such as the housing dashboard, no longer run over the keys next to them.

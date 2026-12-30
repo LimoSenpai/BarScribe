@@ -73,11 +73,24 @@ local function createOption(pane, index, label, explanation, isOn, setOn)
     return switch
 end
 
+-- A line with a button instead of a switch
+local function createNewsRow(pane, index)
+    local row = CreateFrame("Frame", nil, pane)
+    row:SetPoint("TOPLEFT", 1, -8 - (index - 1) * ROW_HEIGHT)
+    row:SetPoint("TOPRIGHT", -1, -8 - (index - 1) * ROW_HEIGHT)
+    row:SetHeight(ROW_HEIGHT)
+    local name = UI.Text(row, "GameFontHighlight")
+    name:SetPoint("LEFT", 10, 0)
+    name:SetText("What's new")
+    local button = UI.Button(row, "Release Notes", 110, ns.ToggleNews)
+    button:SetPoint("RIGHT", -10, 0)
+end
+
 local function build()
     startedWithEllesmereUI = ns.settings.matchEllesmereUI
     options = UI.Window("BarScribeOptions", "BarScribe options", "DIALOG", 100)
     options:Hide()
-    options:SetSize(340, 120)
+    options:SetSize(340, 150)
     options:SetPoint("CENTER")
     local pane = UI.Pane(options)
     pane:SetPoint("TOPLEFT", 8, -34)
@@ -104,6 +117,7 @@ local function build()
                 StaticPopup_Hide("BARSCRIBE_RELOAD_LOOK")
             end
         end)
+    createNewsRow(pane, 3)
 end
 
 function ns.ToggleOptions()

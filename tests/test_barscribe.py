@@ -49,7 +49,7 @@ def load(before=""):
     lua.execute(SETUP + before)
     ns = lua.table()
     toc = (ROOT / "BarScribe.toc").read_text(encoding="utf8").splitlines()
-    for name in [l for l in toc if l.endswith(".lua")]:
+    for name in [l.replace("\\", "/") for l in toc if l.endswith(".lua")]:
         chunk = lua.eval("function(s, n) return assert(loadstring(s, n)) end")((ROOT / name).read_text(encoding="utf8"), "@" + name)
         chunk("BarScribe", ns)
     lua.globals().fire("ADDON_LOADED", "BarScribe")
@@ -275,4 +275,23 @@ if __name__ == "__main__":
           tab.locked and tab.normalFont == "GameFontHighlight" and not tab.line.shown)
     check("the other tab is not lit", not other.locked and other.normalFont == "GameFontNormal")
     check("the EllesmereUI look can be turned off", g.painted.Shell is None and ns.Accent()[1] == 1)
+    # The "What's new" window
+    old = "KeybindOverviewDB = { version = 2, characters = {}, settings = {} }"
+    lua, g, ns = load(old)
+    g.runTimers()
+    news = g.LimoUI_ReleaseNotes
+    check("an existing player sees the release notes", news is not None and news.IsShown(news))
+    news.Hide(news)
+    check("closing them counts as seen", g.KeybindOverviewDB.settings.seenVersion == "v0.9.2")
+    lua, g, ns = load()
+    g.runTimers()
+    check("a new player gets no notes", g.LimoUI_ReleaseNotes is None and g.KeybindOverviewDB.settings.seenVersion == "v0.9.2")
+    g.SlashCmdList.BARSCRIBE("options")
+    b = buttons(g, "Release Notes")[0]; b.Click(b)
+    check("the options open the notes", g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes))
+    b.Click(b)
+    check("and close them", not g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes))
+    lua, g, ns = load(skin + old)
+    g.runTimers()
+    check("EllesmereUI paints the notes", g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes) and g.painted.Shell == 1)
     raise SystemExit(1 if failed else 0)

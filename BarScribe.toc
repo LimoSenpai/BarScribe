@@ -16,5 +16,7 @@ Window.lua
 Keybinds.lua
 ActionBars.lua
 Options.lua
+Utils\LimoUINews.lua
+Utils\ReleaseNotes.lua
 Minimap.lua
 Core.lua
