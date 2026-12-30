@@ -90,6 +90,7 @@ events:SetScript("OnEvent", function(self, event, name)
             end
             ns.StartSkin()
             ns.CreateMinimapButton()
+            ns.CreateBroker()
             updateSuspensionState()
         end
         return

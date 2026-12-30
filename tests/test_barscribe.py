@@ -49,8 +49,8 @@ def load(before=""):
     lua.execute(SETUP + before)
     ns = lua.table()
     toc = (ROOT / "BarScribe.toc").read_text(encoding="utf8").splitlines()
-    for name in [l.replace("\\", "/") for l in toc if l.endswith(".lua")]:
-        chunk = lua.eval("function(s, n) return assert(loadstring(s, n)) end")((ROOT / name).read_text(encoding="utf8"), "@" + name)
+    for name in [l for l in toc if l.endswith(".lua")]:
+        chunk = lua.eval("function(s, n) return assert(loadstring(s, n)) end")((ROOT / name.replace("\\", "/")).read_text(encoding="utf8"), "@" + name)
         chunk("BarScribe", ns)
     lua.globals().fire("ADDON_LOADED", "BarScribe")
     lua.globals().fire("PLAYER_LOGIN")
@@ -152,6 +152,13 @@ if __name__ == "__main__":
     window = g.BarScribeWindow
     check("the minimap button opens the window", window.shown)
     minimap.Click(minimap)
+    broker = lua.eval('LibStub("LibDataBroker-1.1"):GetDataObjectByName("BarScribe")')
+    check("the data broker is a launcher with BarScribe's icon",
+          broker.type == "launcher" and broker.icon == r"Interface\AddOns\BarScribe\icon.tga")
+    broker.OnClick(None, "LeftButton")
+    check("a click on the data broker opens the window", window.shown)
+    broker.OnClick(None, "LeftButton")
+    check("and another click closes it", not window.shown)
     check("a second click closes it", not window.shown)
     check("Escape closes it", "BarScribeWindow" in list(g.UISpecialFrames.values()))
     g.SlashCmdList.BARSCRIBE("")
@@ -294,4 +301,22 @@ if __name__ == "__main__":
     lua, g, ns = load(skin + old)
     g.runTimers()
     check("EllesmereUI paints the notes", g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes) and g.painted.Shell == 1)
+
+    # With LimoUI, the settings are a page in its window
+    lua, g, ns = load("opened = {}; function LimoUI_TogglePage(folder) opened[#opened + 1] = folder end")
+    g.SlashCmdList.BARSCRIBE("options")
+    check("with LimoUI the settings open there", g.opened[1] == "BarScribe" and g.BarScribeOptions is None)
+    page = g.LimoUIPages.BarScribe
+    minimap, match = page.groups[1].options[1], page.groups[1].options[2]
+    minimap.set(False)
+    check("the page turns the minimap button off",
+          not minimap.get() and not g.BarScribeMinimapButton.shown)
+    match.set(False)
+    check("the page stores the look setting", not match.get() and not match.reload)
+    page.open()
+    check("the page opens the window", g.BarScribeWindow.shown)
+    news_button = page.groups[1].options[3]
+    news_button.onClick()
+    check("the page opens the release notes",
+          news_button.type == "button" and g.LimoUI_ReleaseNotes.IsShown(g.LimoUI_ReleaseNotes))
     raise SystemExit(1 if failed else 0)
