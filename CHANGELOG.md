@@ -4,7 +4,9 @@ Changes since the last release go under Unreleased and become the release notes.
 
 ## Unreleased
 
+- With LimoUI installed, BarScribe's settings are a page in the LimoUI window, and the cog, the minimap button's right click and `/barscribe options` open it. Without LimoUI nothing changes.
 - BarScribe is now a data broker, so it can be added to EllesmereUI DataBars (in its Plugin list) and other broker displays. A click opens the window, a right click the options.
+
 ## 0.9.1
 
 - Long names on the keys of the Keyboard and Grid views, such as the housing dashboard, no longer run over the keys next to them.
